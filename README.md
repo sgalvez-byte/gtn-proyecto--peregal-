@@ -1,11 +1,11 @@
-# 🏷️ [NOMBRE DEL EQUIPO] — Proyecto [NN]
+# 🏷️ [peregal] — Proyecto [Gestión de Tecnologías en la Nube 2026-2]
 
 > **Ficha del caso** — reemplaza este archivo: es la carta de presentación de tu equipo y lo primero que verá el panel en la sustentación.
 
 | Campo | Valor |
 |---|---|
-| Proyecto | [NN — nombre] |
-| Integrantes | [nombres y códigos] |
+| Proyecto | [Gestión de Tecnologías en la Nube 2026-2 — peregal] |
+| Integrantes | [Stefany Galvez Aguilar y Juan Sebastian Peresse Solis] |
 | URL demo | https://... |
 | Costo mensual real | USD ... (objetivo: USD ...) |
 | Despliegue | `aws cloudformation deploy --template-file iac/main.yaml --stack-name gtn-[equipo] --capabilities CAPABILITY_NAMED_IAM` |
