@@ -11,12 +11,14 @@
 | Solución | Sitio estático en **S3** servido por **CloudFront** (CDN + HTTPS), publicado automáticamente por **Jenkins** y con toda la infraestructura en **CloudFormation**. 0 servidores EC2. |
 | URL demo | http://gtn-2026-2-peregal-sitio-lab-841680724575.s3-website-us-east-1.amazonaws.com (AWS Academy, S3 website por HTTP; con CloudFront habilitado la URL es HTTPS) |
 | Costo mensual estimado | **USD ≈ 0,05** (objetivo del enunciado: **≤ USD 3**) — detalle en [`docs/costos.md`](docs/costos.md) |
-| Costo mensual real | _Pendiente de medir en Cost Explorer tras el despliegue_ |
+| Costo mensual real | **USD ≈ 0,00** (Cost Explorer, 1–7 dic 2026) — ver [`docs/costos.md`](docs/costos.md) |
 | Despliegue | `aws cloudformation deploy --template-file iac/main.yaml --stack-name gtn-peregal --capabilities CAPABILITY_NAMED_IAM --parameter-overrides NombreEquipo=peregal` |
 | Despliegue en AWS Academy | Igual, agregando `UsarCloudFront=false`: el Learner Lab bloquea `cloudfront:CreateDistribution` y `CreateOriginAccessControl` (error 403), así que allí se sirve desde S3 website (HTTP). Ver `docs/decisiones.md` #10 |
 
 ## 🏗️ Arquitectura
-Diagrama y explicación en [`docs/arquitectura.md`](docs/arquitectura.md).
+![Arquitectura](docs/arquitectura.png)
+
+Explicación en [`docs/arquitectura.md`](docs/arquitectura.md).
 
 ```
 Directora ──edita proyectos.json──► GitHub (PR + aprobación) ──► Jenkins ──► S3 (website, solo lectura)
@@ -40,6 +42,9 @@ Historias de usuario y criterios de aceptación en [`docs/historias.md`](docs/hi
 ## 💰 Costos
 Ver [`docs/costos.md`](docs/costos.md): estimado vs. real y optimizaciones.
 
+## 🔒 Seguridad
+Auditoría de permisos, controles verificados y riesgos en [`docs/seguridad.md`](docs/seguridad.md).
+
 ## 🚀 Cómo levantar
 1. **Local:** `cd app && docker compose up --build` → abrir http://localhost:8080
 2. **AWS:** `aws cloudformation deploy ...` (ver [`iac/README.md`](iac/README.md))
@@ -50,6 +55,6 @@ Ver [`docs/costos.md`](docs/costos.md): estimado vs. real y optimizaciones.
 |---|---|
 | `app/` | Sitio estático: `site/proyectos.json` (contenido), `build.py` (genera las páginas), Dockerfile para verlo localmente |
 | `iac/` | CloudFormation: `main.yaml` (S3, CloudFront, logs opcionales) |
-| `docs/` | Arquitectura, decisiones, historias de usuario, costos |
+| `docs/` | Arquitectura (PNG + explicación), decisiones, historias de usuario, costos, seguridad |
 | `evidencias/` | Capturas de despliegue y de los hitos |
 | `Jenkinsfile` | Pipeline: validar IaC → construir sitio → desplegar stack → subir a S3 → invalidar caché |
