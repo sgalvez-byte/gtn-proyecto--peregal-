@@ -9,7 +9,11 @@
 | `Distribucion` (CloudFront) | CDN global + HTTPS + redirección http→https |
 | `PoliticaBucketSitio` | Lectura pública solo de objetos (`s3:GetObject`) |
 
-> **Nota AWS Academy:** el Learner Lab bloquea `cloudfront:CreateOriginAccessControl`, por eso el origen es el endpoint de website de S3 y no un bucket privado con OAC. Las visitas por proyecto (HU-04) se ven en CloudFront → Reports → *Popular objects*.
+> **Nota AWS Academy:** el Learner Lab bloquea `cloudfront:CreateOriginAccessControl` y también `cloudfront:CreateDistribution` (403). Por eso el origen es el endpoint de website de S3 (no OAC) y allí se despliega con `UsarCloudFront=false`:
+> ```bash
+> aws cloudformation deploy --template-file iac/main.yaml --stack-name gtn-peregal --parameter-overrides NombreEquipo=peregal UsarCloudFront=false
+> ```
+> En ese modo la URL es la de S3 website (HTTP). Las visitas por proyecto (HU-04) se ven en CloudFront → Reports → *Popular objects*.
 
 **Parámetros:** `NombreEquipo` (peregal), `Ambiente` (lab / staging / prod), `DominioPropio` y `CertificadoAcmArn` (opcionales: si se dejan vacíos se usa el dominio `*.cloudfront.net`, que ya trae HTTPS con certificado de AWS), `HabilitarLogs` (false por defecto), `DiasRetencionLogs`.
 

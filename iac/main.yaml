@@ -3,7 +3,8 @@ Description: >
   GTN 2026-2 - Equipo Peregal - Proyecto 01 Portafolio academico del programa.
   Sitio estatico: S3 (website hosting, solo lectura publica) + CloudFront (CDN y HTTPS).
   Bucket de logs opcional. Sin servidores (0 EC2). Compatible con AWS Academy
-  Learner Lab (no usa Origin Access Control, que esta bloqueado alli).
+  Learner Lab: alli no se permite OAC ni crear distribuciones de CloudFront, por eso
+  UsarCloudFront=false despliega solo S3 website (HTTP). Con true se crea el entorno completo.
 
 Parameters:
   NombreEquipo:
@@ -24,6 +25,11 @@ Parameters:
     Type: String
     Default: ""
     Description: (Opcional) ARN del certificado ACM en us-east-1 para el dominio propio.
+  UsarCloudFront:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: Crear la distribucion CloudFront (CDN + HTTPS). En AWS Academy Learner Lab usar false (cloudfront:CreateDistribution esta bloqueado).
   HabilitarLogs:
     Type: String
     Default: "false"
@@ -36,7 +42,10 @@ Parameters:
     Description: Dias que se guardan los logs de acceso antes de borrarse (control de costos).
 
 Conditions:
-  ConLogs: !Equals [!Ref HabilitarLogs, "true"]
+  ConCloudFront: !Equals [!Ref UsarCloudFront, "true"]
+  ConLogs: !And
+    - !Condition ConCloudFront
+    - !Equals [!Ref HabilitarLogs, "true"]
   UsaDominioPropio: !And
     - !Not [!Equals [!Ref DominioPropio, ""]]
     - !Not [!Equals [!Ref CertificadoAcmArn, ""]]
@@ -98,6 +107,7 @@ Resources:
   # ---------- Distribucion CloudFront (CDN + HTTPS) ----------
   Distribucion:
     Type: AWS::CloudFront::Distribution
+    Condition: ConCloudFront
     Properties:
       DistributionConfig:
         Enabled: true
@@ -165,11 +175,15 @@ Outputs:
     Description: Bucket con los logs de acceso de CloudFront
     Value: !Ref BucketLogs
   DistribucionId:
+    Condition: ConCloudFront
     Description: Id de la distribucion (para invalidar cache)
     Value: !Ref Distribucion
   URLSitio:
-    Description: URL publica con HTTPS
+    Description: URL publica (HTTPS con CloudFront; HTTP de S3 website sin CloudFront)
     Value: !If
-      - UsaDominioPropio
-      - !Sub "https://${DominioPropio}"
-      - !Sub "https://${Distribucion.DomainName}"
+      - ConCloudFront
+      - !If
+        - UsaDominioPropio
+        - !Sub "https://${DominioPropio}"
+        - !Sub "https://${Distribucion.DomainName}"
+      - !GetAtt BucketSitio.WebsiteURL
