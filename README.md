@@ -1,26 +1,54 @@
-# 🏷️ [peregal] — Proyecto [Gestión de Tecnologías en la Nube 2026-2]
+# 🏷️ Peregal — Portafolio académico del programa (GTN 2026-2)
 
-> **Ficha del caso** — reemplaza este archivo: es la carta de presentación de tu equipo y lo primero que verá el panel en la sustentación.
+> **Ficha del caso**
 
 | Campo | Valor |
 |---|---|
-| Proyecto | [Gestión de Tecnologías en la Nube 2026-2 — peregal] |
-| Integrantes | [Stefany Galvez Aguilar y Juan Sebastian Peresse Solis] |
-| URL demo | https://... |
-| Costo mensual real | USD ... (objetivo: USD ...) |
-| Despliegue | `aws cloudformation deploy --template-file iac/main.yaml --stack-name gtn-[equipo] --capabilities CAPABILITY_NAMED_IAM` |
+| Equipo | Peregal |
+| Proyecto | **01 — Portafolio académico del programa** |
+| Integrantes | Stefany Gálvez Aguilar · Juan Sebastián Peresse Solís |
+| Caso | La dirección del programa quiere mostrar en un sitio público los mejores proyectos de los estudiantes. El WordPress actual se cae en los picos de visitas, el presupuesto es casi cero y no hay personal para administrar servidores. |
+| Solución | Sitio estático en **S3** servido por **CloudFront** (CDN + HTTPS), publicado automáticamente por **Jenkins** y con toda la infraestructura en **CloudFormation**. 0 servidores EC2. |
+| URL demo | _Pendiente: se completa con el Output `URLSitio` del stack al desplegar_ |
+| Costo mensual estimado | **USD ≈ 0,05** (objetivo del enunciado: **≤ USD 3**) — detalle en [`docs/costos.md`](docs/costos.md) |
+| Costo mensual real | _Pendiente de medir en Cost Explorer tras el despliegue_ |
+| Despliegue | `aws cloudformation deploy --template-file iac/main.yaml --stack-name gtn-peregal --capabilities CAPABILITY_NAMED_IAM --parameter-overrides NombreEquipo=peregal` |
 
 ## 🏗️ Arquitectura
-[Diagrama en docs/arquitectura.png — exporta tu diagrama y referéncialo aquí]
+Diagrama y explicación en [`docs/arquitectura.md`](docs/arquitectura.md).
 
-## 🔑 Decisiones (resumen — la tabla completa en docs/decisiones.md)
+```
+Directora ──edita proyectos.json──► GitHub (PR + aprobación) ──► Jenkins ──► S3 (privado)
+                                                                              │ (OAC)
+Visitantes ◄──────── HTTPS ◄──────── CloudFront (CDN, caché global) ◄─────────┘
+                                         └──► Logs de acceso (bucket de logs) → visitas por proyecto
+```
+
+## 🔑 Decisiones (resumen; la tabla completa está en [`docs/decisiones.md`](docs/decisiones.md))
 | Decisión | Elegimos | Alternativa descartada | Por qué |
 |---|---|---|---|
-| | | | |
+| Hosting | S3 + CloudFront | WordPress en EC2 | 0 servidores, aguanta picos, cuesta centavos |
+| Acceso al bucket | Bucket privado + OAC | Bucket público (website hosting) | Nadie puede saltarse CloudFront; más seguro |
+| HTTPS | Certificado de CloudFront / ACM (opcional con dominio propio) | Sin HTTPS | HTTPS gratis y obligatorio por el enunciado |
+| Publicar contenido | Editar `proyectos.json` en GitHub + PR | CMS con base de datos | Versionado y aprobación (HU-03) sin servidor |
+| Medir visitas | Logs de CloudFront / informe "Popular objects" | Google Analytics | Sin cookies de terceros, sin costo extra |
+
+## 📋 Backlog
+Historias de usuario y criterios de aceptación en [`docs/historias.md`](docs/historias.md).
 
 ## 💰 Costos
-Ver `docs/costos.md` — estimado vs real y optimizaciones aplicadas.
+Ver [`docs/costos.md`](docs/costos.md): estimado vs. real y optimizaciones.
 
 ## 🚀 Cómo levantar
-1. `cd app && docker compose up --build` → local
-2. `aws cloudformation deploy ...` → AWS (ver `iac/README.md`)
+1. **Local:** `cd app && docker compose up --build` → abrir http://localhost:8080
+2. **AWS:** `aws cloudformation deploy ...` (ver [`iac/README.md`](iac/README.md))
+3. **Publicar contenido:** `python3 app/build.py` y luego `aws s3 sync app/dist s3://<BucketSitio> --delete` (Jenkins lo hace solo; ver `Jenkinsfile`)
+
+## 📁 Estructura
+| Carpeta | Contenido |
+|---|---|
+| `app/` | Sitio estático: `site/proyectos.json` (contenido), `build.py` (genera las páginas), Dockerfile para verlo localmente |
+| `iac/` | CloudFormation: `main.yaml` (S3, CloudFront, OAC, logs) |
+| `docs/` | Arquitectura, decisiones, historias de usuario, costos |
+| `evidencias/` | Capturas de despliegue y de los hitos |
+| `Jenkinsfile` | Pipeline: validar IaC → construir sitio → desplegar stack → subir a S3 → invalidar caché |
