@@ -10,6 +10,7 @@
 | 6 | Despliegue | Subir a mano por la consola · GitHub Actions · **Jenkins** | **Jenkins** (exigido) en Docker local | Requisito del caso; no se monta en EC2 para respetar "0 servidores" | Excelencia operativa |
 | 7 | Infraestructura | Consola · Terraform · **CloudFormation** | **CloudFormation** | Exigido; permite recrear todo desde cero y crear staging/prod con parámetros | Excelencia operativa |
 | 8 | Medición de visitas | Google Analytics · CloudWatch RUM · **Reportes de CloudFront** | **Reporte "Popular objects" (logs en S3 opcionales con `HabilitarLogs=true`)** | Sin costo extra, sin cookies de terceros, ya viene con CloudFront | Costos |
+| 10 | Despliegue en AWS Academy | Pedir otra cuenta · Quitar CloudFront del template · **Parámetro `UsarCloudFront`** | **`UsarCloudFront=false` solo en el Learner Lab** | El Learner Lab devuelve 403 en `cloudfront:CreateDistribution`. El mismo template crea el entorno completo (CloudFront + HTTPS) en una cuenta con permisos, y en el laboratorio publica la demo desde S3 website por HTTP | Excelencia operativa |
 | 9 | Clase de precio CloudFront | PriceClass_All · **PriceClass_100** | **PriceClass_100** | Más barato; los visitantes están en Colombia y se atienden desde Miami | Costos, Sostenibilidad |
 
 ## Revisión de los 6 pilares Well-Architected
