@@ -1,5 +1,5 @@
 services:
-  app:
+  sitio:
     build: .
-    ports: ["8000:8000"]
+    ports: ["8080:80"]
     restart: unless-stopped
