@@ -18,17 +18,17 @@
 Diagrama y explicación en [`docs/arquitectura.md`](docs/arquitectura.md).
 
 ```
-Directora ──edita proyectos.json──► GitHub (PR + aprobación) ──► Jenkins ──► S3 (privado)
-                                                                              │ (OAC)
+Directora ──edita proyectos.json──► GitHub (PR + aprobación) ──► Jenkins ──► S3 (website, solo lectura)
+                                                                              │
 Visitantes ◄──────── HTTPS ◄──────── CloudFront (CDN, caché global) ◄─────────┘
-                                         └──► Logs de acceso (bucket de logs) → visitas por proyecto
+                                         └──► Reporte "Popular objects" → visitas por proyecto
 ```
 
 ## 🔑 Decisiones (resumen; la tabla completa está en [`docs/decisiones.md`](docs/decisiones.md))
 | Decisión | Elegimos | Alternativa descartada | Por qué |
 |---|---|---|---|
 | Hosting | S3 + CloudFront | WordPress en EC2 | 0 servidores, aguanta picos, cuesta centavos |
-| Acceso al bucket | Bucket privado + OAC | Bucket público (website hosting) | Nadie puede saltarse CloudFront; más seguro |
+| Acceso al bucket | S3 website con lectura pública solo de objetos | Bucket privado + OAC | AWS Academy bloquea `CreateOriginAccessControl`; el contenido es público de todas formas y nadie puede listar, subir ni borrar |
 | HTTPS | Certificado de CloudFront / ACM (opcional con dominio propio) | Sin HTTPS | HTTPS gratis y obligatorio por el enunciado |
 | Publicar contenido | Editar `proyectos.json` en GitHub + PR | CMS con base de datos | Versionado y aprobación (HU-03) sin servidor |
 | Medir visitas | Logs de CloudFront / informe "Popular objects" | Google Analytics | Sin cookies de terceros, sin costo extra |
@@ -48,7 +48,7 @@ Ver [`docs/costos.md`](docs/costos.md): estimado vs. real y optimizaciones.
 | Carpeta | Contenido |
 |---|---|
 | `app/` | Sitio estático: `site/proyectos.json` (contenido), `build.py` (genera las páginas), Dockerfile para verlo localmente |
-| `iac/` | CloudFormation: `main.yaml` (S3, CloudFront, OAC, logs) |
+| `iac/` | CloudFormation: `main.yaml` (S3, CloudFront, logs opcionales) |
 | `docs/` | Arquitectura, decisiones, historias de usuario, costos |
 | `evidencias/` | Capturas de despliegue y de los hitos |
 | `Jenkinsfile` | Pipeline: validar IaC → construir sitio → desplegar stack → subir a S3 → invalidar caché |
