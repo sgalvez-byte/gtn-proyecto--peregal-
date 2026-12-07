@@ -18,3 +18,14 @@ Aquí van las evidencias de laboratorios (lab01–lab06) e hitos: capturas (PNG/
 | Captura | Qué demuestra |
 |---|---|
 | [`auditoria-01-controles-y-costo.jpg`](auditoria-01-controles-y-costo.jpg) | Controles C1–C7 de `docs/seguridad.md` verificados en CloudShell y costo real del mes en Cost Explorer (USD 0,00) |
+
+## Pipeline Jenkins · 7 dic 2026
+
+Jenkins corriendo en Docker en el PC del equipo (`jenkins/`), job `gtn-proyecto-peregal` conectado a este repo.
+
+| Captura | Qué demuestra |
+|---|---|
+| [`jenkins-01-stage-view.jpg`](jenkins-01-stage-view.jpg) | Vista de etapas: build #2 en verde (Checkout → Validar IaC → Construir sitio → Desplegar infraestructura → Publicar en S3). El build #1 falló en el despliegue por un parámetro vacío y se corrigió en el `Jenkinsfile` |
+| [`jenkins-02-build2-success.jpg`](jenkins-02-build2-success.jpg) | Final del log del build #2: `Despliegue OK en lab` · `Finished: SUCCESS` |
+
+El log completo del build #2 muestra `cfn-lint` sin errores, `No changes to deploy. Stack gtn-peregal is up to date` y la subida del sitio con `aws s3 sync` al bucket `gtn-2026-2-peregal-sitio-lab-…`.
