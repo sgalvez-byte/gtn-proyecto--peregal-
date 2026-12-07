@@ -1,19 +1,20 @@
 // Pipeline del Portafolio académico (Equipo Peregal, caso 01).
 // Jenkins corre en Docker en el equipo de un integrante (NO en EC2: el caso exige 0 servidores en AWS).
-// Requisitos del agente: python3, pip y AWS CLI v2.
+// Requisitos del agente: python3, cfn-lint y AWS CLI v2 (la imagen de jenkins/ ya los trae).
 // Credencial en Jenkins: tipo "Secret file", id "aws-credentials", con el contenido del archivo
 // credentials de AWS Academy (aws_access_key_id, aws_secret_access_key, aws_session_token).
 pipeline {
   agent any
 
   parameters {
-    choice(name: 'AMBIENTE', choices: ['staging', 'prod'], description: 'Ambiente a desplegar (mismo template, distinto parámetro)')
+    choice(name: 'AMBIENTE', choices: ['lab', 'staging', 'prod'], description: 'lab = stack gtn-peregal (demo). staging/prod = mismo template, distinto parámetro (reto extra)')
+    choice(name: 'USAR_CLOUDFRONT', choices: ['false', 'true'], description: 'false en AWS Academy (CloudFront bloqueado); true en una cuenta con permisos')
   }
 
   environment {
     AWS_DEFAULT_REGION = 'us-east-1'
     EQUIPO = 'peregal'
-    STACK  = "gtn-peregal-${params.AMBIENTE}"
+    STACK  = "${params.AMBIENTE == 'lab' ? 'gtn-peregal' : 'gtn-peregal-' + params.AMBIENTE}"
   }
 
   triggers { pollSCM('H/5 * * * *') }   // revisa el repo cada 5 min y publica cada cambio en main
@@ -21,8 +22,8 @@ pipeline {
   stages {
     stage('Validar IaC') {
       steps {
-        sh 'pip3 install --quiet --user cfn-lint || pip install --quiet --user cfn-lint'
-        sh 'python3 -m cfnlint iac/*.yaml'
+        sh 'cfn-lint --version || pip3 install --quiet --user --break-system-packages cfn-lint'
+        sh 'cfn-lint iac/*.yaml'
       }
     }
 
@@ -48,7 +49,7 @@ pipeline {
               --stack-name "$STACK" \
               --capabilities CAPABILITY_NAMED_IAM \
               --no-fail-on-empty-changeset \
-              --parameter-overrides NombreEquipo="$EQUIPO" Ambiente="$AMBIENTE"
+              --parameter-overrides NombreEquipo="$EQUIPO" Ambiente="$AMBIENTE" UsarCloudFront="$USAR_CLOUDFRONT"
           '''
         }
       }
