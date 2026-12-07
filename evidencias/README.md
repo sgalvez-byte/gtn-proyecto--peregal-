@@ -12,3 +12,9 @@ Aquí van las evidencias de laboratorios (lab01–lab06) e hitos: capturas (PNG/
 | [`hito0-04-sitio-responde-200.jpg`](hito0-04-sitio-responde-200.jpg) | El sitio responde `HTTP 200` desde S3 y muestra el portafolio (consulta con `curl` desde CloudShell) |
 
 **Nota:** desplegado con `UsarCloudFront=false` porque el Learner Lab de AWS Academy bloquea `cloudfront:CreateDistribution` y `cloudfront:CreateOriginAccessControl` (403). Ver `docs/decisiones.md` #10.
+
+## Auditoría de seguridad y costos · 7 dic 2026
+
+| Captura | Qué demuestra |
+|---|---|
+| [`auditoria-01-controles-y-costo.jpg`](auditoria-01-controles-y-costo.jpg) | Controles C1–C7 de `docs/seguridad.md` verificados en CloudShell y costo real del mes en Cost Explorer (USD 0,00) |
