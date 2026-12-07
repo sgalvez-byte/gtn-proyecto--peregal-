@@ -16,18 +16,30 @@
 ## Estimado vs. real
 | Concepto | Cálculo | Estimado (USD/mes) | Real (USD/mes) | Diferencia y causa |
 |---|---|---|---|---|
-| S3 almacenamiento (sitio) | 0,5 GB × 0,023 | 0,012 | _pendiente_ | |
-| S3 peticiones PUT/LIST (despliegues) | ~2.000 × 0,005/1.000 | 0,010 | _pendiente_ | |
-| S3 peticiones GET (CloudFront → S3, solo fallos de caché) | ~5.000 × 0,0004/1.000 | 0,002 | _pendiente_ | |
-| S3 almacenamiento (logs) | ~0,1 GB × 0,023 | 0,002 | _pendiente_ | |
-| CloudFront transferencia | 20 GB (capa gratuita permanente: 1 TB/mes) | 0,00 | _pendiente_ | |
-| CloudFront peticiones | 30.000 (capa gratuita: 10 M/mes) | 0,00 | _pendiente_ | |
-| CloudFront invalidaciones | 20 (primeras 1.000 rutas gratis) | 0,00 | _pendiente_ | |
-| Certificado HTTPS (ACM / certificado de CloudFront) | Certificados públicos sin costo | 0,00 | _pendiente_ | |
-| Jenkins | Corre en el PC del equipo (0 EC2) | 0,00 | _pendiente_ | |
-| **Total** | | **≈ 0,03 – 0,05** | _pendiente_ | |
+| S3 almacenamiento (sitio) | 0,5 GB × 0,023 | 0,012 | 0,00* | El sitio pesa ~20 KB, no 0,5 GB |
+| S3 peticiones PUT/LIST (despliegues) | ~2.000 × 0,005/1.000 | 0,010 | 0,00* | Solo 3 despliegues de prueba |
+| S3 peticiones GET (CloudFront → S3, solo fallos de caché) | ~5.000 × 0,0004/1.000 | 0,002 | 0,00* | Sin tráfico real todavía; en AWS Academy los GET llegan directo a S3 |
+| S3 almacenamiento (logs) | ~0,1 GB × 0,023 | 0,002 | 0,00 | `HabilitarLogs=false`: no se creó el bucket de logs |
+| CloudFront transferencia | 20 GB (capa gratuita permanente: 1 TB/mes) | 0,00 | 0,00 | No se creó: AWS Academy bloquea CloudFront |
+| CloudFront peticiones | 30.000 (capa gratuita: 10 M/mes) | 0,00 | 0,00 | Ídem |
+| CloudFront invalidaciones | 20 (primeras 1.000 rutas gratis) | 0,00 | 0,00 | Ídem |
+| Certificado HTTPS (ACM / certificado de CloudFront) | Certificados públicos sin costo | 0,00 | 0,00 | — |
+| Jenkins | Corre en el PC del equipo (0 EC2) | 0,00 | 0,00 | — |
+| **Total** | | **≈ 0,03 – 0,05** | **≈ 0,00** | Muy por debajo del objetivo de USD 3 |
 
 > Opcional: un dominio propio en Route 53 sumaría USD 0,50/mes (zona hospedada) + el registro del dominio. Aún así queda bajo el objetivo.
+
+### Medición real (7 de diciembre de 2026)
+Consulta en Cost Explorer desde CloudShell (evidencia: `evidencias/auditoria-01-controles-y-costo.jpg`):
+```bash
+aws ce get-cost-and-usage --time-period Start=2026-12-01,End=2026-12-08 \
+  --granularity MONTHLY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE
+```
+Resultado del mes (1–7 dic): **USD 0,00** (EC2-Other −0,00000002 y CloudWatch 0, restos de otros laboratorios).
+
+\* El stack se creó el 7 de diciembre y AWS tarda ~24 h en reflejar el uso en Cost Explorer, así que el S3 aún no aparece. Con ~20 KB guardados y pocas peticiones, su costo es de fracciones de centavo. El panel de facturación de la cuenta mostraba USD 0,13 en el mes, pero corresponde a EC2/VPC de otros laboratorios del curso, no a este stack (por eso los recursos llevan el tag `Equipo=peregal`, para separarlos).
+
+**Conclusión FinOps:** costo real ≈ USD 0,00/mes frente a un estimado de ≈ USD 0,05 y un objetivo de USD 3. El escenario supuso 0,5 GB y 10.000 visitas; el uso real es mucho menor.
 
 ## Optimizaciones aplicadas
 - **0 servidores:** sitio estático en S3 + CloudFront en vez de WordPress en EC2 (una t3.micro sola ya costaría ~USD 7–8/mes).

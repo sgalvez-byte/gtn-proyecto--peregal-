@@ -1,5 +1,9 @@
 # Arquitectura — Portafolio académico (caso 01)
 
+![Diagrama de arquitectura](arquitectura.png)
+
+Versión en Mermaid (editable):
+
 ```mermaid
 flowchart LR
     D[Directora] -- edita proyectos.json / fotos --> GH[GitHub<br/>PR + aprobación]
