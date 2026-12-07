@@ -9,7 +9,7 @@
 | Integrantes | Stefany Gálvez Aguilar · Juan Sebastián Peresse Solís |
 | Caso | La dirección del programa quiere mostrar en un sitio público los mejores proyectos de los estudiantes. El WordPress actual se cae en los picos de visitas, el presupuesto es casi cero y no hay personal para administrar servidores. |
 | Solución | Sitio estático en **S3** servido por **CloudFront** (CDN + HTTPS), publicado automáticamente por **Jenkins** y con toda la infraestructura en **CloudFormation**. 0 servidores EC2. |
-| URL demo | _Pendiente: se completa con el Output `URLSitio` del stack al desplegar_ |
+| URL demo | http://gtn-2026-2-peregal-sitio-lab-841680724575.s3-website-us-east-1.amazonaws.com (AWS Academy, S3 website por HTTP; con CloudFront habilitado la URL es HTTPS) |
 | Costo mensual estimado | **USD ≈ 0,05** (objetivo del enunciado: **≤ USD 3**) — detalle en [`docs/costos.md`](docs/costos.md) |
 | Costo mensual real | _Pendiente de medir en Cost Explorer tras el despliegue_ |
 | Despliegue | `aws cloudformation deploy --template-file iac/main.yaml --stack-name gtn-peregal --capabilities CAPABILITY_NAMED_IAM --parameter-overrides NombreEquipo=peregal` |
