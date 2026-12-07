@@ -1,51 +1,178 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >
-  Plantilla inicial — GTN 2026-2. Reemplaza/amplía: este ejemplo crea red básica
-  y un bucket con los tags obligatorios. Organiza el proyecto en capas si crece.
+  GTN 2026-2 - Equipo Peregal - Proyecto 01 Portafolio academico del programa.
+  Sitio estatico: S3 privado + CloudFront (CDN y HTTPS) con Origin Access Control
+  y bucket de logs para medir visitas. Sin servidores (0 EC2).
+
 Parameters:
+  NombreEquipo:
+    Type: String
+    Default: peregal
+    AllowedPattern: "[a-z0-9-]+"
+    Description: Nombre corto del equipo en minusculas (va en los nombres de recursos).
   Ambiente:
     Type: String
     Default: lab
-    AllowedValues: [lab, prod]
-  NombreEquipo:
+    AllowedValues: [lab, staging, prod]
+    Description: Ambiente. Con el mismo template se crean staging y prod (reto extra).
+  DominioPropio:
     Type: String
-    Description: nombre corto del equipo (aparece en los nombres de recursos)
+    Default: ""
+    Description: (Opcional) Dominio propio, p. ej. portafolio.ejemplo.edu.co. Vacio = usar el dominio *.cloudfront.net.
+  CertificadoAcmArn:
+    Type: String
+    Default: ""
+    Description: (Opcional) ARN del certificado ACM en us-east-1 para el dominio propio.
+  DiasRetencionLogs:
+    Type: Number
+    Default: 30
+    MinValue: 1
+    Description: Dias que se guardan los logs de acceso antes de borrarse (control de costos).
+
+Conditions:
+  UsaDominioPropio: !And
+    - !Not [!Equals [!Ref DominioPropio, ""]]
+    - !Not [!Equals [!Ref CertificadoAcmArn, ""]]
+
 Resources:
-  VPC:
-    Type: AWS::EC2::VPC
-    Properties:
-      CidrBlock: 10.0.0.0/16
-      EnableDnsSupport: true
-      EnableDnsHostnames: true
-      Tags:
-        - {Key: Curso, Value: GTN-2026-2}
-        - {Key: Equipo, Value: !Ref NombreEquipo}
-        - {Key: Ambiente, Value: !Ref Ambiente}
-  SubnetPublica:
-    Type: AWS::EC2::Subnet
-    Properties:
-      VpcId: !Ref VPC
-      CidrBlock: 10.0.1.0/24
-      MapPublicIpOnLaunch: true
-      AvailabilityZone: !Select [0, !GetAZs ""]
-      Tags:
-        - {Key: Curso, Value: GTN-2026-2}
-        - {Key: Equipo, Value: !Ref NombreEquipo}
-  BucketDatos:
+  # ---------- Bucket del sitio (privado, solo CloudFront puede leerlo) ----------
+  BucketSitio:
     Type: AWS::S3::Bucket
     Properties:
-      BucketName: !Sub "gtn-2026-2-${NombreEquipo}-datos"
+      BucketName: !Sub "gtn-2026-2-${NombreEquipo}-sitio-${Ambiente}-${AWS::AccountId}"
       VersioningConfiguration: {Status: Enabled}
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true
         BlockPublicPolicy: true
         IgnorePublicAcls: true
         RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      LifecycleConfiguration:
+        Rules:
+          - Id: BorrarVersionesViejas
+            Status: Enabled
+            NoncurrentVersionExpiration: {NoncurrentDays: 30}
       Tags:
         - {Key: Curso, Value: GTN-2026-2}
         - {Key: Equipo, Value: !Ref NombreEquipo}
-        - {Key: Proyecto, Value: proyecto-nn}
+        - {Key: Proyecto, Value: "01"}
         - {Key: Ambiente, Value: !Ref Ambiente}
+
+  # ---------- Bucket de logs de CloudFront (para contar visitas, HU-04) ----------
+  BucketLogs:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "gtn-2026-2-${NombreEquipo}-logs-${Ambiente}-${AWS::AccountId}"
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerPreferred
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpirarLogs
+            Status: Enabled
+            ExpirationInDays: !Ref DiasRetencionLogs
+      Tags:
+        - {Key: Curso, Value: GTN-2026-2}
+        - {Key: Equipo, Value: !Ref NombreEquipo}
+        - {Key: Proyecto, Value: "01"}
+        - {Key: Ambiente, Value: !Ref Ambiente}
+
+  # ---------- Origin Access Control (CloudFront firma las peticiones a S3) ----------
+  # Nota: AWS::CloudFront::OriginAccessControl no admite Tags.
+  ControlAccesoOrigen:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "oac-${NombreEquipo}-${Ambiente}"
+        Description: Acceso de CloudFront al bucket privado del sitio
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # ---------- Distribucion CloudFront (CDN + HTTPS) ----------
+  Distribucion:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Sub "Portafolio academico - ${NombreEquipo} - ${Ambiente}"
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        PriceClass: PriceClass_100   # solo Norteamerica/Europa: lo mas barato; Colombia se atiende desde Miami
+        Aliases: !If [UsaDominioPropio, [!Ref DominioPropio], !Ref "AWS::NoValue"]
+        ViewerCertificate: !If
+          - UsaDominioPropio
+          - AcmCertificateArn: !Ref CertificadoAcmArn
+            SslSupportMethod: sni-only
+            MinimumProtocolVersion: TLSv1.2_2021
+          - CloudFrontDefaultCertificate: true
+        Origins:
+          - Id: origen-s3
+            DomainName: !GetAtt BucketSitio.RegionalDomainName
+            OriginAccessControlId: !GetAtt ControlAccesoOrigen.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+        DefaultCacheBehavior:
+          TargetOriginId: origen-s3
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6   # Managed-CachingOptimized
+        CustomErrorResponses:
+          - ErrorCode: 403
+            ResponseCode: 404
+            ResponsePagePath: /404.html
+            ErrorCachingMinTTL: 60
+        Logging:
+          Bucket: !GetAtt BucketLogs.RegionalDomainName
+          Prefix: cloudfront/
+          IncludeCookies: false
+      Tags:
+        - {Key: Curso, Value: GTN-2026-2}
+        - {Key: Equipo, Value: !Ref NombreEquipo}
+        - {Key: Proyecto, Value: "01"}
+        - {Key: Ambiente, Value: !Ref Ambiente}
+
+  # ---------- Politica del bucket: solo ESTA distribucion puede leer ----------
+  # Nota: AWS::S3::BucketPolicy no admite Tags.
+  PoliticaBucketSitio:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref BucketSitio
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: PermitirSoloCloudFront
+            Effect: Allow
+            Principal: {Service: cloudfront.amazonaws.com}
+            Action: s3:GetObject
+            Resource: !Sub "${BucketSitio.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribucion}"
+
 Outputs:
-  VPCId: {Value: !Ref VPC}
-  BucketDatos: {Value: !Ref BucketDatos}
+  BucketSitio:
+    Description: Bucket donde Jenkins sube el sitio (aws s3 sync)
+    Value: !Ref BucketSitio
+  BucketLogs:
+    Description: Bucket con los logs de acceso de CloudFront
+    Value: !Ref BucketLogs
+  DistribucionId:
+    Description: Id de la distribucion (para invalidar cache)
+    Value: !Ref Distribucion
+  URLSitio:
+    Description: URL publica con HTTPS
+    Value: !If
+      - UsaDominioPropio
+      - !Sub "https://${DominioPropio}"
+      - !Sub "https://${Distribucion.DomainName}"
