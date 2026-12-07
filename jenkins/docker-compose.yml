@@ -1,0 +1,15 @@
+services:
+  jenkins:
+    build: .
+    container_name: jenkins-peregal
+    ports:
+      - "127.0.0.1:8080:8080"   # solo accesible desde este PC
+    environment:
+      JENKINS_ADMIN_USER: admin
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:-peregal-2026}
+    volumes:
+      - jenkins_home:/var/jenkins_home
+    restart: unless-stopped
+
+volumes:
+  jenkins_home: {}
