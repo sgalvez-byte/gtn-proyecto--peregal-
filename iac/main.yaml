@@ -1,8 +1,9 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >
   GTN 2026-2 - Equipo Peregal - Proyecto 01 Portafolio academico del programa.
-  Sitio estatico: S3 privado + CloudFront (CDN y HTTPS) con Origin Access Control
-  y bucket de logs para medir visitas. Sin servidores (0 EC2).
+  Sitio estatico: S3 (website hosting, solo lectura publica) + CloudFront (CDN y HTTPS).
+  Bucket de logs opcional. Sin servidores (0 EC2). Compatible con AWS Academy
+  Learner Lab (no usa Origin Access Control, que esta bloqueado alli).
 
 Parameters:
   NombreEquipo:
@@ -23,6 +24,11 @@ Parameters:
     Type: String
     Default: ""
     Description: (Opcional) ARN del certificado ACM en us-east-1 para el dominio propio.
+  HabilitarLogs:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Guardar logs de acceso de CloudFront en S3. Las visitas por pagina tambien se ven sin logs en CloudFront > Reports > Popular objects.
   DiasRetencionLogs:
     Type: Number
     Default: 30
@@ -30,22 +36,26 @@ Parameters:
     Description: Dias que se guardan los logs de acceso antes de borrarse (control de costos).
 
 Conditions:
+  ConLogs: !Equals [!Ref HabilitarLogs, "true"]
   UsaDominioPropio: !And
     - !Not [!Equals [!Ref DominioPropio, ""]]
     - !Not [!Equals [!Ref CertificadoAcmArn, ""]]
 
 Resources:
-  # ---------- Bucket del sitio (privado, solo CloudFront puede leerlo) ----------
+  # ---------- Bucket del sitio (website hosting; contenido publico de solo lectura) ----------
   BucketSitio:
     Type: AWS::S3::Bucket
     Properties:
       BucketName: !Sub "gtn-2026-2-${NombreEquipo}-sitio-${Ambiente}-${AWS::AccountId}"
       VersioningConfiguration: {Status: Enabled}
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: 404.html
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true
-        BlockPublicPolicy: true
+        BlockPublicPolicy: false
         IgnorePublicAcls: true
-        RestrictPublicBuckets: true
+        RestrictPublicBuckets: false
       BucketEncryption:
         ServerSideEncryptionConfiguration:
           - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
@@ -63,6 +73,7 @@ Resources:
   # ---------- Bucket de logs de CloudFront (para contar visitas, HU-04) ----------
   BucketLogs:
     Type: AWS::S3::Bucket
+    Condition: ConLogs
     Properties:
       BucketName: !Sub "gtn-2026-2-${NombreEquipo}-logs-${Ambiente}-${AWS::AccountId}"
       OwnershipControls:
@@ -84,18 +95,6 @@ Resources:
         - {Key: Proyecto, Value: "01"}
         - {Key: Ambiente, Value: !Ref Ambiente}
 
-  # ---------- Origin Access Control (CloudFront firma las peticiones a S3) ----------
-  # Nota: AWS::CloudFront::OriginAccessControl no admite Tags.
-  ControlAccesoOrigen:
-    Type: AWS::CloudFront::OriginAccessControl
-    Properties:
-      OriginAccessControlConfig:
-        Name: !Sub "oac-${NombreEquipo}-${Ambiente}"
-        Description: Acceso de CloudFront al bucket privado del sitio
-        OriginAccessControlOriginType: s3
-        SigningBehavior: always
-        SigningProtocol: sigv4
-
   # ---------- Distribucion CloudFront (CDN + HTTPS) ----------
   Distribucion:
     Type: AWS::CloudFront::Distribution
@@ -116,10 +115,12 @@ Resources:
           - CloudFrontDefaultCertificate: true
         Origins:
           - Id: origen-s3
-            DomainName: !GetAtt BucketSitio.RegionalDomainName
-            OriginAccessControlId: !GetAtt ControlAccesoOrigen.Id
-            S3OriginConfig:
-              OriginAccessIdentity: ""
+            # Endpoint de website de S3 (http), CloudFront entrega HTTPS al visitante
+            DomainName: !Select [2, !Split ["/", !GetAtt BucketSitio.WebsiteURL]]
+            CustomOriginConfig:
+              OriginProtocolPolicy: http-only
+              HTTPPort: 80
+              HTTPSPort: 443
         DefaultCacheBehavior:
           TargetOriginId: origen-s3
           ViewerProtocolPolicy: redirect-to-https
@@ -127,22 +128,20 @@ Resources:
           CachedMethods: [GET, HEAD]
           Compress: true
           CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6   # Managed-CachingOptimized
-        CustomErrorResponses:
-          - ErrorCode: 403
-            ResponseCode: 404
-            ResponsePagePath: /404.html
-            ErrorCachingMinTTL: 60
-        Logging:
-          Bucket: !GetAtt BucketLogs.RegionalDomainName
-          Prefix: cloudfront/
-          IncludeCookies: false
+        Logging: !If
+          - ConLogs
+          - Bucket: !GetAtt BucketLogs.RegionalDomainName
+            Prefix: cloudfront/
+            IncludeCookies: false
+          - !Ref "AWS::NoValue"
       Tags:
         - {Key: Curso, Value: GTN-2026-2}
         - {Key: Equipo, Value: !Ref NombreEquipo}
         - {Key: Proyecto, Value: "01"}
         - {Key: Ambiente, Value: !Ref Ambiente}
 
-  # ---------- Politica del bucket: solo ESTA distribucion puede leer ----------
+  # ---------- Politica del bucket: lectura publica SOLO de objetos (s3:GetObject) ----------
+  # Nadie puede listar, subir ni borrar; solo leer el sitio, que de todas formas es publico.
   # Nota: AWS::S3::BucketPolicy no admite Tags.
   PoliticaBucketSitio:
     Type: AWS::S3::BucketPolicy
@@ -151,20 +150,18 @@ Resources:
       PolicyDocument:
         Version: "2012-10-17"
         Statement:
-          - Sid: PermitirSoloCloudFront
+          - Sid: LecturaPublicaSitio
             Effect: Allow
-            Principal: {Service: cloudfront.amazonaws.com}
+            Principal: "*"
             Action: s3:GetObject
             Resource: !Sub "${BucketSitio.Arn}/*"
-            Condition:
-              StringEquals:
-                AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribucion}"
 
 Outputs:
   BucketSitio:
     Description: Bucket donde Jenkins sube el sitio (aws s3 sync)
     Value: !Ref BucketSitio
   BucketLogs:
+    Condition: ConLogs
     Description: Bucket con los logs de acceso de CloudFront
     Value: !Ref BucketLogs
   DistribucionId:

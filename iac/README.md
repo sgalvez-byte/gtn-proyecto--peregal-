@@ -4,17 +4,18 @@
 
 | Recurso | Para qué |
 |---|---|
-| `BucketSitio` (S3, privado, versionado, cifrado) | Guarda los archivos del sitio |
-| `BucketLogs` (S3, expira a los 30 días) | Logs de acceso de CloudFront → visitas por proyecto (HU-04) |
-| `ControlAccesoOrigen` (OAC) | Solo CloudFront puede leer el bucket |
+| `BucketSitio` (S3 website, versionado, cifrado) | Guarda y sirve los archivos del sitio |
+| `BucketLogs` (opcional, expira a los 30 días) | Logs de acceso de CloudFront (`HabilitarLogs=true`) |
 | `Distribucion` (CloudFront) | CDN global + HTTPS + redirección http→https |
-| `PoliticaBucketSitio` | Permite `s3:GetObject` solo a esta distribución |
+| `PoliticaBucketSitio` | Lectura pública solo de objetos (`s3:GetObject`) |
 
-**Parámetros:** `NombreEquipo` (peregal), `Ambiente` (lab / staging / prod), `DominioPropio` y `CertificadoAcmArn` (opcionales: si se dejan vacíos se usa el dominio `*.cloudfront.net`, que ya trae HTTPS con certificado de AWS), `DiasRetencionLogs`.
+> **Nota AWS Academy:** el Learner Lab bloquea `cloudfront:CreateOriginAccessControl`, por eso el origen es el endpoint de website de S3 y no un bucket privado con OAC. Las visitas por proyecto (HU-04) se ven en CloudFront → Reports → *Popular objects*.
+
+**Parámetros:** `NombreEquipo` (peregal), `Ambiente` (lab / staging / prod), `DominioPropio` y `CertificadoAcmArn` (opcionales: si se dejan vacíos se usa el dominio `*.cloudfront.net`, que ya trae HTTPS con certificado de AWS), `HabilitarLogs` (false por defecto), `DiasRetencionLogs`.
 
 **Outputs:** `BucketSitio`, `BucketLogs`, `DistribucionId`, `URLSitio`.
 
-**Tags obligatorios** en todos los recursos que los admiten: `Curso: GTN-2026-2`, `Equipo`, `Proyecto: 01`, `Ambiente`. (El OAC y la política del bucket no admiten tags en CloudFormation.)
+**Tags obligatorios** en todos los recursos que los admiten: `Curso: GTN-2026-2`, `Equipo`, `Proyecto: 01`, `Ambiente`. (La política del bucket no admite tags en CloudFormation.)
 
 ## Validar
 ```bash
@@ -47,7 +48,7 @@ Para destruir, primero hay que vaciar los buckets (CloudFormation no borra bucke
 ```bash
 aws s3 rm s3://<BucketSitio> --recursive
 aws s3api delete-objects --bucket <BucketSitio> --delete "$(aws s3api list-object-versions --bucket <BucketSitio> --query '{Objects: Versions[].{Key:Key,VersionId:VersionId}}')"
-aws s3 rm s3://<BucketLogs> --recursive
+aws s3 rm s3://<BucketLogs> --recursive   # solo si HabilitarLogs=true
 aws cloudformation delete-stack --stack-name gtn-peregal
 ```
 
