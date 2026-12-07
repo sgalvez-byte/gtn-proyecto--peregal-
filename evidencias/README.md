@@ -1,2 +1,14 @@
 # Evidencias
-Aquí van las evidencias de laboratorios (lab01–lab06) e hitos: capturas (PNG con nombre claro, p.ej. `lab05-stack-create.png`) y notas. El video de respaldo de la sustentación (2 min) también vive aquí.
+
+Aquí van las evidencias de laboratorios (lab01–lab06) e hitos: capturas (PNG/JPG con nombre claro, p. ej. `lab05-stack-create.png`) y notas. El video de respaldo de la sustentación (2 min) también vive aquí.
+
+## Hito 0 — Ficha del caso (semana 5) · 7 dic 2026
+
+| Captura | Qué demuestra |
+|---|---|
+| [`hito0-01-stack-create-complete.jpg`](hito0-01-stack-create-complete.jpg) | Stack `gtn-peregal` creado con CloudFormation en us-east-1 (`CREATE_COMPLETE`) |
+| [`hito0-02-stack-recursos.jpg`](hito0-02-stack-recursos.jpg) | Recursos creados por el template: bucket S3 del sitio y su política |
+| [`hito0-03-stack-salidas-url.jpg`](hito0-03-stack-salidas-url.jpg) | Outputs del stack: bucket y `URLSitio` |
+| [`hito0-04-sitio-responde-200.jpg`](hito0-04-sitio-responde-200.jpg) | El sitio responde `HTTP 200` desde S3 y muestra el portafolio (consulta con `curl` desde CloudShell) |
+
+**Nota:** desplegado con `UsarCloudFront=false` porque el Learner Lab de AWS Academy bloquea `cloudfront:CreateDistribution` y `cloudfront:CreateOriginAccessControl` (403). Ver `docs/decisiones.md` #10.
