@@ -14,7 +14,10 @@ pipeline {
   environment {
     AWS_DEFAULT_REGION = 'us-east-1'
     EQUIPO = 'peregal'
-    STACK  = "${params.AMBIENTE == 'lab' ? 'gtn-peregal' : 'gtn-peregal-' + params.AMBIENTE}"
+    // Se copian los parámetros a variables propias: en el primer build Jenkins aún no los expone como variables de entorno
+    AMB    = "${params.AMBIENTE ?: 'lab'}"
+    USAR_CF = "${params.USAR_CLOUDFRONT ?: 'false'}"
+    STACK  = "${(params.AMBIENTE ?: 'lab') == 'lab' ? 'gtn-peregal' : 'gtn-peregal-' + params.AMBIENTE}"
   }
 
   triggers { pollSCM('H/5 * * * *') }   // revisa el repo cada 5 min y publica cada cambio en main
@@ -49,7 +52,7 @@ pipeline {
               --stack-name "$STACK" \
               --capabilities CAPABILITY_NAMED_IAM \
               --no-fail-on-empty-changeset \
-              --parameter-overrides NombreEquipo="$EQUIPO" Ambiente="$AMBIENTE" UsarCloudFront="$USAR_CLOUDFRONT"
+              --parameter-overrides NombreEquipo="$EQUIPO" Ambiente="$AMB" UsarCloudFront="$USAR_CF"
           '''
         }
       }
