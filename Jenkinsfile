@@ -68,7 +68,9 @@ pipeline {
             aws s3 sync app/dist "s3://$BUCKET" --delete --exclude "*.html" --cache-control "public,max-age=86400"
             aws s3 sync app/dist "s3://$BUCKET" --delete --exclude "*" --include "*.html" --cache-control "public,max-age=300"
 
-            aws cloudfront create-invalidation --distribution-id "$DIST_ID" --paths "/*"
+            if [ -n "$DIST_ID" ] && [ "$DIST_ID" != "None" ]; then
+              aws cloudfront create-invalidation --distribution-id "$DIST_ID" --paths "/*"
+            fi
             echo "Sitio publicado en: $URL"
           '''
         }

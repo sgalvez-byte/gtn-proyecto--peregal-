@@ -13,6 +13,7 @@
 | Costo mensual estimado | **USD ≈ 0,05** (objetivo del enunciado: **≤ USD 3**) — detalle en [`docs/costos.md`](docs/costos.md) |
 | Costo mensual real | _Pendiente de medir en Cost Explorer tras el despliegue_ |
 | Despliegue | `aws cloudformation deploy --template-file iac/main.yaml --stack-name gtn-peregal --capabilities CAPABILITY_NAMED_IAM --parameter-overrides NombreEquipo=peregal` |
+| Despliegue en AWS Academy | Igual, agregando `UsarCloudFront=false`: el Learner Lab bloquea `cloudfront:CreateDistribution` y `CreateOriginAccessControl` (error 403), así que allí se sirve desde S3 website (HTTP). Ver `docs/decisiones.md` #10 |
 
 ## 🏗️ Arquitectura
 Diagrama y explicación en [`docs/arquitectura.md`](docs/arquitectura.md).
