@@ -69,3 +69,15 @@ Se cambió solo `app/site/proyectos.json` (más su imagen) por Pull Request #14.
 | [`carga-01-resultados.jpg`](carga-01-resultados.jpg) | Salida de `scripts/carga.py` ejecutado desde el contenedor de Jenkins: 1.500 peticiones con 30 usuarios (99,92 % OK) y 5.000 peticiones con 100 usuarios (100 % OK en páginas válidas; el 404 de la página inexistente es el esperado) |
 
 Detalle e interpretación en [`docs/pruebas.md`](../docs/pruebas.md).
+
+## HU-04 · Visitas por proyecto · 8 dic 2026
+
+`python3 scripts/visitas.py` en CloudShell: descarga los *server access logs* del bucket de logs y cuenta las respuestas 200/304 por página.
+
+| Captura | Qué demuestra |
+|---|---|
+| [`hu04-01-visitas-por-proyecto.png`](hu04-01-visitas-por-proyecto.png) | Conteo por proyecto leído de 2.393 archivos de log |
+
+Cómo leer los números (son pruebas, no visitas reales):
+- **ERP 7, asistencia QR 4, red empresarial 2:** coinciden exactamente con las visitas de prueba hechas con `curl` el 7 de dic a las páginas de ejemplo (antes de reemplazarlas por el proyecto real).
+- **Portafolio académico 2.611 e inicio 2.668:** casi todo viene de la prueba de carga (`scripts/carga.py`) del 8 de dic.
