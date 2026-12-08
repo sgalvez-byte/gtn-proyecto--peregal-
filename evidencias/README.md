@@ -29,3 +29,14 @@ Jenkins corriendo en Docker en el PC del equipo (`jenkins/`), job `gtn-proyecto-
 | [`jenkins-02-build2-success.jpg`](jenkins-02-build2-success.jpg) | Final del log del build #2: `Despliegue OK en lab` · `Finished: SUCCESS` |
 
 El log completo del build #2 muestra `cfn-lint` sin errores, `No changes to deploy. Stack gtn-peregal is up to date` y la subida del sitio con `aws s3 sync` al bucket `gtn-2026-2-peregal-sitio-lab-…`.
+
+## Reto extra: staging y producción · 7 dic 2026
+
+Mismo template (`iac/main.yaml`), distinto parámetro `Ambiente`, desplegados por Jenkins.
+
+| Captura | Qué demuestra |
+|---|---|
+| [`ambientes-01-tres-stacks.jpg`](ambientes-01-tres-stacks.jpg) | Tres stacks `CREATE_COMPLETE` creados desde el mismo template: `gtn-peregal` (lab), `gtn-peregal-staging` y `gtn-peregal-prod` |
+| [`ambientes-02-jenkins-staging-prod.jpg`](ambientes-02-jenkins-staging-prod.jpg) | Builds #6 (staging) y #7 (prod) en verde; en #7 la etapa *Aprobación a producción* quedó pausada hasta aprobar |
+| [`ambientes-03-aprobacion-prod.jpg`](ambientes-03-aprobacion-prod.jpg) | El pipeline se detiene en "¿Publicar en PRODUCCIÓN?" (Publicar / Abort): nada llega a prod sin aprobación (HU-03) |
+| [`ambientes-04-staging-prod-200.jpg`](ambientes-04-staging-prod-200.jpg) | Los sitios de staging y prod responden `HTTP 200` con el portafolio |
