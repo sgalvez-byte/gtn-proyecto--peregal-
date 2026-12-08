@@ -51,3 +51,13 @@ Medición con PageSpeed Insights (Lighthouse 13, Moto G Power emulado, **4G lent
 | [`hu02-02-pagespeed-metricas.jpg`](hu02-02-pagespeed-metricas.jpg) | First Contentful Paint **0,8 s** · Largest Contentful Paint **0,8 s** · Total Blocking Time **0 ms** · CLS **0** · Speed Index 2,3 s |
 
 El contenido principal aparece en 0,8 s (meta: < 2 s), aun con red móvil lenta y sin CDN. El Speed Index de 2,3 s corresponde a la simulación de 4G lenta; con CloudFront (caché cerca del usuario) bajaría más.
+
+## HU-01 · Publicar un proyecto con un cambio en GitHub · 8 dic 2026
+
+Se cambió solo `app/site/proyectos.json` (más su imagen) por Pull Request #14. Nadie tocó Jenkins ni AWS a mano.
+
+| Captura | Qué demuestra |
+|---|---|
+| [`hu01-01-jenkins-build-automatico.jpg`](hu01-01-jenkins-build-automatico.jpg) | El build #11 arrancó solo: *"Ejecutado porque se detectaron cambios en el repositorio"*, con los commits del PR #14. Terminó en verde en 32 s |
+| [`hu01-02-sitio-inicio.jpg`](hu01-02-sitio-inicio.jpg) | La página de inicio ya muestra el proyecto real del equipo |
+| [`hu01-03-sitio-detalle.jpg`](hu01-03-sitio-detalle.jpg) | La ficha del proyecto con autores, curso y descripción, generada desde el JSON |
