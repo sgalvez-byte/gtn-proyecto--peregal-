@@ -40,3 +40,14 @@ Mismo template (`iac/main.yaml`), distinto parámetro `Ambiente`, desplegados po
 | [`ambientes-02-jenkins-staging-prod.jpg`](ambientes-02-jenkins-staging-prod.jpg) | Builds #6 (staging) y #7 (prod) en verde; en #7 la etapa *Aprobación a producción* quedó pausada hasta aprobar |
 | [`ambientes-03-aprobacion-prod.jpg`](ambientes-03-aprobacion-prod.jpg) | El pipeline se detiene en "¿Publicar en PRODUCCIÓN?" (Publicar / Abort): nada llega a prod sin aprobación (HU-03) |
 | [`ambientes-04-staging-prod-200.jpg`](ambientes-04-staging-prod-200.jpg) | Los sitios de staging y prod responden `HTTP 200` con el portafolio |
+
+## HU-02 · Carga en menos de 2 segundos · 7 dic 2026
+
+Medición con PageSpeed Insights (Lighthouse 13, Moto G Power emulado, **4G lenta**) sobre la URL del ambiente lab.
+
+| Captura | Qué demuestra |
+|---|---|
+| [`hu02-01-pagespeed-100.jpg`](hu02-01-pagespeed-100.jpg) | Puntaje de rendimiento **100/100** en móvil |
+| [`hu02-02-pagespeed-metricas.jpg`](hu02-02-pagespeed-metricas.jpg) | First Contentful Paint **0,8 s** · Largest Contentful Paint **0,8 s** · Total Blocking Time **0 ms** · CLS **0** · Speed Index 2,3 s |
+
+El contenido principal aparece en 0,8 s (meta: < 2 s), aun con red móvil lenta y sin CDN. El Speed Index de 2,3 s corresponde a la simulación de 4G lenta; con CloudFront (caché cerca del usuario) bajaría más.
