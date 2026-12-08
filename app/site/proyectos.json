@@ -3,37 +3,15 @@
   "universidad": "Universidad Nacional de Colombia — Sede Manizales",
   "proyectos": [
     {
-      "id": "ejemplo-asistencia-qr",
-      "titulo": "Proyecto de ejemplo: asistencia con QR",
-      "autores": "Nombre Apellido, Nombre Apellido",
+      "id": "portafolio-academico-nube",
+      "titulo": "Portafolio académico en la nube",
+      "autores": "Stefany Gálvez Aguilar, Juan Sebastián Peresse Solís",
       "semestre": "2026-2",
       "materia": "Gestión de Tecnologías en la Nube",
-      "resumen": "Registro de asistencia a clase escaneando un código QR, sin servidores.",
-      "descripcion": "Texto de ejemplo. La directora reemplaza este contenido por la descripción real del proyecto: problema, solución, tecnologías y resultados.",
-      "imagen": "img/ejemplo-1.svg",
-      "enlace": ""
-    },
-    {
-      "id": "ejemplo-red-empresarial",
-      "titulo": "Proyecto de ejemplo: diseño de red empresarial",
-      "autores": "Nombre Apellido",
-      "semestre": "2026-2",
-      "materia": "Redes de Datos",
-      "resumen": "Topología, direccionamiento y seguridad para una sede corporativa.",
-      "descripcion": "Texto de ejemplo. Para publicar un proyecto nuevo basta con copiar uno de estos bloques, cambiar los textos y subir la foto a la carpeta img/.",
-      "imagen": "img/ejemplo-2.svg",
-      "enlace": ""
-    },
-    {
-      "id": "ejemplo-erp-java",
-      "titulo": "Proyecto de ejemplo: ERP en Java",
-      "autores": "Nombre Apellido, Nombre Apellido",
-      "semestre": "2026-2",
-      "materia": "Programación Orientada a Objetos",
-      "resumen": "Sistema de gestión para pequeñas empresas agrícolas.",
-      "descripcion": "Texto de ejemplo. Cada proyecto tiene su propia página, así CloudFront puede contar las visitas de cada uno.",
-      "imagen": "img/ejemplo-3.svg",
-      "enlace": ""
+      "resumen": "Sitio público del programa que no se cae en los picos de visitas, sin servidores y por menos de USD 3 al mes.",
+      "descripcion": "El portafolio del programa vivía en un WordPress que se caía en época de entregas. Lo reemplazamos por un sitio estático en Amazon S3 preparado para servirse con CloudFront (CDN + HTTPS), con toda la infraestructura en CloudFormation (lab, staging y producción con el mismo template) y un pipeline de Jenkins que valida, despliega y publica cada cambio aprobado por Pull Request. La directora publica proyectos editando un archivo JSON desde GitHub, sin ayuda técnica. Resultados: rendimiento 100/100 en PageSpeed (contenido visible en 0,8 s), costo real ≈ USD 0,00/mes, 0 servidores y visitas por proyecto medidas con los access logs de S3.",
+      "imagen": "img/portafolio-nube.png",
+      "enlace": "https://github.com/sgalvez-byte/gtn-proyecto--peregal-"
     }
   ]
 }
