@@ -61,3 +61,11 @@ Se cambió solo `app/site/proyectos.json` (más su imagen) por Pull Request #14.
 | [`hu01-01-jenkins-build-automatico.jpg`](hu01-01-jenkins-build-automatico.jpg) | El build #11 arrancó solo: *"Ejecutado porque se detectaron cambios en el repositorio"*, con los commits del PR #14. Terminó en verde en 32 s |
 | [`hu01-02-sitio-inicio.jpg`](hu01-02-sitio-inicio.jpg) | La página de inicio ya muestra el proyecto real del equipo |
 | [`hu01-03-sitio-detalle.jpg`](hu01-03-sitio-detalle.jpg) | La ficha del proyecto con autores, curso y descripción, generada desde el JSON |
+
+## HU-02a · El sitio no se cae en picos (prueba de carga) · 8 dic 2026
+
+| Captura | Qué demuestra |
+|---|---|
+| [`carga-01-resultados.jpg`](carga-01-resultados.jpg) | Salida de `scripts/carga.py` ejecutado desde el contenedor de Jenkins: 1.500 peticiones con 30 usuarios (99,92 % OK) y 5.000 peticiones con 100 usuarios (100 % OK en páginas válidas; el 404 de la página inexistente es el esperado) |
+
+Detalle e interpretación en [`docs/pruebas.md`](../docs/pruebas.md).
