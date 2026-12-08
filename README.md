@@ -15,6 +15,15 @@
 | Despliegue | `aws cloudformation deploy --template-file iac/main.yaml --stack-name gtn-peregal --capabilities CAPABILITY_NAMED_IAM --parameter-overrides NombreEquipo=peregal` |
 | Despliegue en AWS Academy | Igual, agregando `UsarCloudFront=false`: el Learner Lab bloquea `cloudfront:CreateDistribution` y `CreateOriginAccessControl` (error 403), así que allí se sirve desde S3 website (HTTP). Ver `docs/decisiones.md` #10 |
 
+## 🌎 Ambientes (mismo template, distinto parámetro)
+| Ambiente | Stack | URL | Cómo se publica |
+|---|---|---|---|
+| lab (demo) | `gtn-peregal` | http://gtn-2026-2-peregal-sitio-lab-841680724575.s3-website-us-east-1.amazonaws.com | Jenkins automático en cada cambio de `main` |
+| staging | `gtn-peregal-staging` | http://gtn-2026-2-peregal-sitio-staging-841680724575.s3-website-us-east-1.amazonaws.com | Jenkins con `AMBIENTE=staging` |
+| producción | `gtn-peregal-prod` | http://gtn-2026-2-peregal-sitio-prod-841680724575.s3-website-us-east-1.amazonaws.com | Jenkins con `AMBIENTE=prod` + **aprobación manual** |
+
+Evidencias en [`evidencias/`](evidencias/README.md#reto-extra-staging-y-producción--7-dic-2026).
+
 ## 🏗️ Arquitectura
 ![Arquitectura](docs/arquitectura.png)
 
