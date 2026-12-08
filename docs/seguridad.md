@@ -10,7 +10,7 @@
 | `BucketSitio` (S3) | Sí (endpoint de website, HTTP) | Cualquiera, **solo objetos** (`s3:GetObject`) | Solo identidades IAM de la cuenta (rol `voclabs` / credenciales de Jenkins) | SSE-S3 (AES-256) |
 | `PoliticaBucketSitio` | — | — | Solo la cuenta vía CloudFormation | — |
 | `Distribucion` (CloudFront) | Sí, HTTPS (no creada en AWS Academy) | Cualquiera | Solo la cuenta | TLS 1.2+ |
-| `BucketLogs` (S3, opcional) | No (Block Public Access completo) | Solo la cuenta | Servicio de logs de CloudFront | SSE-S3 |
+| `BucketLogs` (S3) | No (Block Public Access completo) | Solo la cuenta | Servicio de logs de CloudFront, o `logging.s3.amazonaws.com` solo desde el bucket del sitio (`aws:SourceArn`) | SSE-S3 |
 | Repositorio GitHub | Sí (público) | Cualquiera | Solo el dueño del repo / colaboradores | — |
 
 **El template no crea roles, usuarios ni políticas IAM.** No hay credenciales guardadas en el código.

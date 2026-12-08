@@ -74,7 +74,8 @@ Auditoría de permisos, controles verificados y riesgos en [`docs/seguridad.md`]
 | Carpeta | Contenido |
 |---|---|
 | `app/` | Sitio estático: `site/proyectos.json` (contenido), `build.py` (genera las páginas), Dockerfile para verlo localmente |
-| `iac/` | CloudFormation: `main.yaml` (S3, CloudFront, logs opcionales) |
+| `iac/` | CloudFormation: `main.yaml` (S3, CloudFront, logs de acceso) |
+| `scripts/` | `visitas.py`: cuenta las visitas por proyecto con los access logs de S3 (HU-04) |
 | `docs/` | Arquitectura (PNG + explicación), decisiones, historias de usuario, costos, seguridad |
 | `evidencias/` | Capturas de despliegue y de los hitos |
 | `Jenkinsfile` | Pipeline: validar IaC → construir sitio → desplegar stack → subir a S3 → invalidar caché |
