@@ -41,6 +41,9 @@ Resultado del mes (1–7 dic): **USD 0,00** (EC2-Other −0,00000002 y CloudWatc
 
 **Conclusión FinOps:** costo real ≈ USD 0,00/mes frente a un estimado de ≈ USD 0,05 y un objetivo de USD 3. El escenario supuso 0,5 GB y 10.000 visitas; el uso real es mucho menor.
 
+### Con tres ambientes (lab, staging, prod)
+Cada ambiente es un bucket S3 con ~20 KB; triplicar los ambientes sigue costando fracciones de centavo al mes (≈ USD 0,00), muy por debajo de USD 3. Staging y prod se pueden borrar con `aws cloudformation delete-stack` cuando no se usen.
+
 ## Optimizaciones aplicadas
 - **0 servidores:** sitio estático en S3 + CloudFront en vez de WordPress en EC2 (una t3.micro sola ya costaría ~USD 7–8/mes).
 - **Caché en CloudFront** (política *CachingOptimized* + `Cache-Control` largo en imágenes/CSS): casi todas las visitas se atienden desde la CDN y no llegan a S3.
