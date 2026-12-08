@@ -50,6 +50,17 @@ Auditoría de permisos, controles verificados y riesgos en [`docs/seguridad.md`]
 2. **AWS:** `aws cloudformation deploy ...` (ver [`iac/README.md`](iac/README.md))
 3. **Publicar contenido:** `python3 app/build.py` y luego `aws s3 sync app/dist s3://<BucketSitio> --delete` (Jenkins lo hace solo; ver `Jenkinsfile`)
 
+## 🔀 Flujo de trabajo
+- **Backlog:** historias de usuario como issues (`HU-XX`) en el [tablero del proyecto](https://github.com/users/sgalvez-byte/projects/1) con columnas **Backlog → En curso → Hecho**.
+- **Ramas + Pull Requests:** `main` está protegida; todo cambio entra por PR y el PR cierra la historia que implementa (`Closes #N`).
+- **Jenkins** revisa `main` cada 5 minutos: al hacer merge valida la IaC, despliega el stack y publica el sitio (ver `jenkins/README.md`).
+
+## 📝 Cómo publicar un proyecto en el portafolio (directora)
+1. En GitHub, subir la foto a `app/site/img/` (**Add file → Upload files**).
+2. Editar `app/site/proyectos.json` (ícono ✏️), copiar un bloque `{ ... }` y cambiar `id`, `titulo`, `autores`, `resumen`, `descripcion` e `imagen`.
+3. Elegir **"Create a new branch and start a pull request"** → **Propose changes**.
+4. Al aprobar y hacer *merge*, Jenkins publica el sitio solo. Guía detallada en [`docs/historias.md`](docs/historias.md#cómo-publicar-un-proyecto-guía-para-la-directora).
+
 ## 📁 Estructura
 | Carpeta | Contenido |
 |---|---|
