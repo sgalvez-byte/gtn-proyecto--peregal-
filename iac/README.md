@@ -5,7 +5,8 @@
 | Recurso | Para qué |
 |---|---|
 | `BucketSitio` (S3 website, versionado, cifrado) | Guarda y sirve los archivos del sitio |
-| `BucketLogs` (opcional, expira a los 30 días) | Logs de acceso de CloudFront (`HabilitarLogs=true`) |
+| `BucketLogs` (expira a los 30 días) | Con CloudFront: sus logs (`HabilitarLogs=true`). Sin CloudFront: **access logs de S3** del sitio (prefijo `s3-access/`) para contar visitas por proyecto (HU-04) |
+| `PoliticaBucketLogs` (solo sin CloudFront) | Permite a `logging.s3.amazonaws.com` escribir los access logs, solo desde el bucket del sitio |
 | `Distribucion` (CloudFront) | CDN global + HTTPS + redirección http→https |
 | `PoliticaBucketSitio` | Lectura pública solo de objetos (`s3:GetObject`) |
 

@@ -46,6 +46,11 @@ Conditions:
   ConLogs: !And
     - !Condition ConCloudFront
     - !Equals [!Ref HabilitarLogs, "true"]
+  # Sin CloudFront (AWS Academy) se usan los access logs de S3 para contar visitas por proyecto (HU-04)
+  ConLogsS3: !Not [!Condition ConCloudFront]
+  ConBucketLogs: !Or
+    - !Condition ConLogs
+    - !Condition ConLogsS3
   UsaDominioPropio: !And
     - !Not [!Equals [!Ref DominioPropio, ""]]
     - !Not [!Equals [!Ref CertificadoAcmArn, ""]]
@@ -60,6 +65,11 @@ Resources:
       WebsiteConfiguration:
         IndexDocument: index.html
         ErrorDocument: 404.html
+      LoggingConfiguration: !If
+        - ConLogsS3
+        - DestinationBucketName: !Ref BucketLogs
+          LogFilePrefix: s3-access/
+        - !Ref "AWS::NoValue"
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true
         BlockPublicPolicy: false
@@ -82,7 +92,7 @@ Resources:
   # ---------- Bucket de logs de CloudFront (para contar visitas, HU-04) ----------
   BucketLogs:
     Type: AWS::S3::Bucket
-    Condition: ConLogs
+    Condition: ConBucketLogs
     Properties:
       BucketName: !Sub "gtn-2026-2-${NombreEquipo}-logs-${Ambiente}-${AWS::AccountId}"
       OwnershipControls:
@@ -103,6 +113,26 @@ Resources:
         - {Key: Equipo, Value: !Ref NombreEquipo}
         - {Key: Proyecto, Value: "01"}
         - {Key: Ambiente, Value: !Ref Ambiente}
+
+  # ---------- Permiso para que S3 entregue sus access logs (solo sin CloudFront) ----------
+  PoliticaBucketLogs:
+    Type: AWS::S3::BucketPolicy
+    Condition: ConLogsS3
+    Properties:
+      Bucket: !Ref BucketLogs
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: EntregaAccessLogsS3
+            Effect: Allow
+            Principal: {Service: logging.s3.amazonaws.com}
+            Action: s3:PutObject
+            Resource: !Sub "${BucketLogs.Arn}/s3-access/*"
+            Condition:
+              ArnLike:
+                aws:SourceArn: !Sub "arn:aws:s3:::gtn-2026-2-${NombreEquipo}-sitio-${Ambiente}-${AWS::AccountId}"
+              StringEquals:
+                aws:SourceAccount: !Ref "AWS::AccountId"
 
   # ---------- Distribucion CloudFront (CDN + HTTPS) ----------
   Distribucion:
@@ -171,8 +201,8 @@ Outputs:
     Description: Bucket donde Jenkins sube el sitio (aws s3 sync)
     Value: !Ref BucketSitio
   BucketLogs:
-    Condition: ConLogs
-    Description: Bucket con los logs de acceso de CloudFront
+    Condition: ConBucketLogs
+    Description: Bucket con los logs de acceso (CloudFront o, sin CloudFront, access logs de S3)
     Value: !Ref BucketLogs
   DistribucionId:
     Condition: ConCloudFront
