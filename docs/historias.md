@@ -19,6 +19,6 @@ Actores: **Directora del programa** (publica contenido) · **Estudiante visitant
 ## Cómo publicar un proyecto (guía para la directora)
 1. En GitHub, abrir `app/site/img/` → **Add file → Upload files** → subir la foto (JPG/PNG, idealmente < 500 KB).
 2. Abrir `app/site/proyectos.json` → ícono del lápiz ✏️.
-3. Copiar un bloque `{ ... }` de un proyecto, pegarlo después de la última `},` y cambiar `id` (sin espacios ni tildes), `titulo`, `autores`, `resumen`, `descripcion` e `imagen` (`img/nombre-de-la-foto.jpg`).
+3. Copiar un bloque `{ ... }` de un proyecto, pegarlo después de la última `},` y cambiar `id` (único, solo minúsculas, números y guiones), `titulo`, `autores`, `resumen`, `descripcion` e `imagen` (`img/nombre-de-la-foto.jpg`).
 4. Abajo elegir **"Create a new branch and start a pull request"** → **Propose changes**.
 5. Cuando el equipo aprueba y hace *merge*, Jenkins publica el sitio automáticamente.

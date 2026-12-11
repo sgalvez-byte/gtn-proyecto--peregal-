@@ -19,7 +19,7 @@
 | S3 almacenamiento (sitio) | 0,5 GB × 0,023 | 0,012 | 0,00* | El sitio pesa ~20 KB, no 0,5 GB |
 | S3 peticiones PUT/LIST (despliegues) | ~2.000 × 0,005/1.000 | 0,010 | 0,00* | Solo 3 despliegues de prueba |
 | S3 peticiones GET (CloudFront → S3, solo fallos de caché) | ~5.000 × 0,0004/1.000 | 0,002 | 0,00* | Sin tráfico real todavía; en AWS Academy los GET llegan directo a S3 |
-| S3 almacenamiento (logs) | ~0,1 GB × 0,023 | 0,002 | 0,00 | `HabilitarLogs=false`: no se creó el bucket de logs |
+| S3 almacenamiento (logs) | ~0,1 GB × 0,023 | 0,002 | 0,00 | Access logs de S3 (HU-04): pocos archivos pequeños, expiran a los 30 días |
 | CloudFront transferencia | 20 GB (capa gratuita permanente: 1 TB/mes) | 0,00 | 0,00 | No se creó: AWS Academy bloquea CloudFront |
 | CloudFront peticiones | 30.000 (capa gratuita: 10 M/mes) | 0,00 | 0,00 | Ídem |
 | CloudFront invalidaciones | 20 (primeras 1.000 rutas gratis) | 0,00 | 0,00 | Ídem |
