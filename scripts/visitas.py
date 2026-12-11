@@ -35,7 +35,7 @@ def salida(clave):
 def main():
     bucket_logs = salida("BucketLogs")
     if not bucket_logs or bucket_logs == "None":
-        sys.exit(f"El stack {STACK} no tiene bucket de logs (¿se desplegó con UsarCloudFront=false?).")
+        sys.exit(f"El stack {STACK} no tiene bucket de logs (con CloudFront se necesita HabilitarLogs=true).")
 
     titulos = {}
     if DATOS.exists():

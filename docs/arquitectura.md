@@ -25,7 +25,7 @@ flowchart LR
 2. **Aprobar:** el equipo revisa y hace *merge*; en producción Jenkins además pide aprobación manual.
 3. **Desplegar:** Jenkins valida la IaC, actualiza el stack, genera las páginas HTML, las sube a S3 e invalida la caché de CloudFront.
 4. **Servir:** los visitantes entran por HTTPS a CloudFront, que responde desde caché; solo lo nuevo se pide al endpoint de website de S3 (lectura pública solo de objetos; AWS Academy no permite OAC).
-5. **Medir:** CloudFront muestra el reporte *Popular objects* con las visitas por página de proyecto (logs en S3 opcionales).
+5. **Medir:** CloudFront muestra el reporte *Popular objects* con las visitas por página de proyecto (logs en S3 opcionales). En AWS Academy, sin CloudFront, se usan los access logs de S3 con `scripts/visitas.py`.
 
 ## Servicios
 | Servicio | Rol | Requisito del caso |

@@ -14,7 +14,7 @@
 > ```bash
 > aws cloudformation deploy --template-file iac/main.yaml --stack-name gtn-peregal --parameter-overrides NombreEquipo=peregal UsarCloudFront=false
 > ```
-> En ese modo la URL es la de S3 website (HTTP). Las visitas por proyecto (HU-04) se ven en CloudFront → Reports → *Popular objects*.
+> En ese modo la URL es la de S3 website (HTTP). Las visitas por proyecto (HU-04) se cuentan con `python3 scripts/visitas.py`.
 
 **Parámetros:** `NombreEquipo` (peregal), `Ambiente` (lab / staging / prod), `DominioPropio` y `CertificadoAcmArn` (opcionales: si se dejan vacíos se usa el dominio `*.cloudfront.net`, que ya trae HTTPS con certificado de AWS), `HabilitarLogs` (false por defecto), `DiasRetencionLogs`.
 
@@ -52,8 +52,11 @@ No hay nada que "apagar" (no hay servidores); si no hay visitas el costo es casi
 Para destruir, primero hay que vaciar los buckets (CloudFormation no borra buckets con objetos):
 ```bash
 aws s3 rm s3://<BucketSitio> --recursive
-aws s3api delete-objects --bucket <BucketSitio> --delete "$(aws s3api list-object-versions --bucket <BucketSitio> --query '{Objects: Versions[].{Key:Key,VersionId:VersionId}}')"
-aws s3 rm s3://<BucketLogs> --recursive   # solo si HabilitarLogs=true
+# versiones y marcadores de borrado
+for tipo in Versions DeleteMarkers; do
+  aws s3api delete-objects --bucket <BucketSitio> --delete "$(aws s3api list-object-versions --bucket <BucketSitio> --max-items 1000 --query "{Objects: $tipo[].{Key:Key,VersionId:VersionId}}" --output json)"
+done
+aws s3 rm s3://<BucketLogs> --recursive   # si el stack tiene bucket de logs
 aws cloudformation delete-stack --stack-name gtn-peregal
 ```
 

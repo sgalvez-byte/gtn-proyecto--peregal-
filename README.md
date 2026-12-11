@@ -43,7 +43,7 @@ Visitantes ◄──────── HTTPS ◄──────── CloudFr
 | Acceso al bucket | S3 website con lectura pública solo de objetos | Bucket privado + OAC | AWS Academy bloquea `CreateOriginAccessControl`; el contenido es público de todas formas y nadie puede listar, subir ni borrar |
 | HTTPS | Certificado de CloudFront / ACM (opcional con dominio propio) | Sin HTTPS | HTTPS gratis y obligatorio por el enunciado |
 | Publicar contenido | Editar `proyectos.json` en GitHub + PR | CMS con base de datos | Versionado y aprobación (HU-03) sin servidor |
-| Medir visitas | Logs de CloudFront / informe "Popular objects" | Google Analytics | Sin cookies de terceros, sin costo extra |
+| Medir visitas | CloudFront "Popular objects"; en AWS Academy, access logs de S3 + `scripts/visitas.py` | Google Analytics | Sin cookies de terceros, sin costo extra |
 
 ## 📋 Backlog
 Historias de usuario y criterios de aceptación en [`docs/historias.md`](docs/historias.md).
@@ -75,7 +75,7 @@ Auditoría de permisos, controles verificados y riesgos en [`docs/seguridad.md`]
 |---|---|
 | `app/` | Sitio estático: `site/proyectos.json` (contenido), `build.py` (genera las páginas), Dockerfile para verlo localmente |
 | `iac/` | CloudFormation: `main.yaml` (S3, CloudFront, logs de acceso) |
-| `scripts/` | `visitas.py`: cuenta las visitas por proyecto con los access logs de S3 (HU-04) |
-| `docs/` | Arquitectura (PNG + explicación), decisiones, historias de usuario, costos, seguridad |
+| `scripts/` | `visitas.py`: visitas por proyecto con los access logs de S3 (HU-04) · `carga.py`: prueba de carga (HU-02a) |
+| `docs/` | Arquitectura (PNG + explicación), decisiones, historias de usuario, costos, seguridad, pruebas |
 | `evidencias/` | Capturas de despliegue y de los hitos |
 | `Jenkinsfile` | Pipeline: validar IaC → construir sitio → desplegar stack → subir a S3 → invalidar caché |

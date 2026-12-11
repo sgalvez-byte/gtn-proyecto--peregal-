@@ -8,7 +8,9 @@ Solo usa la libreria estandar de Python.
 """
 import html
 import json
+import re
 import shutil
+import sys
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
@@ -40,9 +42,33 @@ def pagina(titulo, cuerpo, raiz=""):
 """
 
 
+# revisar el JSON antes de publicar
+def validar(proyectos):
+    errores, ids = [], set()
+    for n, p in enumerate(proyectos, 1):
+        faltan = [c for c in ("id", "titulo", "imagen") if not p.get(c)]
+        if faltan:
+            errores.append(f"Proyecto {n}: falta {', '.join(faltan)}")
+            continue
+        pid, imagen = str(p["id"]), str(p["imagen"])
+        if not re.fullmatch(r"[a-z0-9-]+", pid):
+            errores.append(f"Proyecto {n}: id '{pid}' solo admite minúsculas, números y guiones")
+        if pid in ids:
+            errores.append(f"Proyecto {n}: id '{pid}' repetido")
+        ids.add(pid)
+        if not imagen.startswith("https://") and not (SITE / imagen).is_file():
+            errores.append(f"Proyecto {n}: no existe la imagen '{imagen}'")
+    if errores:
+        sys.exit("Error en proyectos.json:\n" + "\n".join(errores))
+
+
 def main():
-    datos = json.loads((SITE / "proyectos.json").read_text(encoding="utf-8"))
+    try:
+        datos = json.loads((SITE / "proyectos.json").read_text(encoding="utf-8"))
+    except json.JSONDecodeError as error:
+        sys.exit(f"proyectos.json mal escrito (línea {error.lineno}): {error.msg}")
     proyectos = datos["proyectos"]
+    validar(proyectos)
 
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -81,7 +107,7 @@ def main():
 </section>"""
     (DIST / "index.html").write_text(pagina("Portafolio académico", inicio), encoding="utf-8")
     (DIST / "404.html").write_text(
-        pagina("Página no encontrada", '<h1>Página no encontrada</h1><p><a href="/index.html">Ir al inicio</a></p>'),
+        pagina("Página no encontrada", '<h1>Página no encontrada</h1><p><a href="/index.html">Ir al inicio</a></p>', raiz="/"),
         encoding="utf-8")
     print(f"Sitio generado en {DIST} ({len(proyectos)} proyectos)")
 
